@@ -4,6 +4,8 @@ import { useState, useCallback, useEffect } from 'react';
 import dynamic from 'next/dynamic';
 import { motion, AnimatePresence } from 'framer-motion';
 import Header from '@/components/Header';
+import SafetyHub from '@/components/SafetyHub';
+import { useApp } from '@/components/AppContext';
 import SearchPanel from '@/components/SearchPanel';
 import RouteComparison from '@/components/RouteComparison';
 import SafetyScore from '@/components/SafetyScore';
@@ -23,6 +25,7 @@ const Map = dynamic(() => import('@/components/Map'), {
 });
 
 export default function Home() {
+  const { toggleSafetyHub } = useApp();
   const [origin, setOrigin] = useState<Coordinates | null>(null);
   const [destination, setDestination] = useState<Coordinates | null>(null);
   const [routes, setRoutes] = useState<Route[]>([]);
@@ -32,6 +35,14 @@ export default function Home() {
   const [error, setError] = useState<string | null>(null);
   const [showIncidentReporter, setShowIncidentReporter] = useState(false);
   const [activePanel, setActivePanel] = useState<'search' | 'routes' | 'safety'>('search');
+
+  const [clock, setClock] = useState<string>(() =>
+    new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })
+  );
+
+  const isLiveDataAvailable = Boolean(
+    process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+  );
 
   const selectedScore = selectedRoute?.overallSafetyScore ?? null;
 
@@ -49,6 +60,12 @@ export default function Home() {
   };
 
   useEffect(() => {
+    const interval = setInterval(() => {
+      setClock(
+        new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })
+      );
+    }, 60000);
+
     async function fetchIncidents() {
       try {
         const data = await getActiveIncidents();
@@ -71,6 +88,8 @@ export default function Home() {
       }
     }
     fetchIncidents();
+
+    return () => clearInterval(interval);
   }, []);
 
   const calculateRoutes = useCallback(async () => {
@@ -308,127 +327,209 @@ export default function Home() {
             />
           )}
         </AnimatePresence>
+
+        <button
+          onClick={toggleSafetyHub}
+          className="fixed bottom-24 right-6 z-40 rounded-full border border-brand-500/40 bg-brand-500/20 px-4 py-2 text-xs text-brand-100 hover:bg-brand-500/30 lg:hidden"
+        >
+          Open Safety Hub
+        </button>
+
+        <SafetyHub incidents={incidents} isLiveDataAvailable={isLiveDataAvailable} />
       </main>
 
-      <section className="px-10 py-16 bg-night-900/80 border-t border-white/10">
-        <div className="max-w-6xl mx-auto grid grid-cols-3 gap-6">
-          {[
-            {
-              title: 'Safety Playbook',
-              description:
-                'Personalized guidance based on lighting, crowd reports, and time of day.',
-              icon: '🧭',
-            },
-            {
-              title: 'Live Community Shield',
-              description:
-                'Verified reports surface risky zones and highlight safe corridors.',
-              icon: '🛡️',
-            },
-            {
-              title: 'NightLight Intelligence',
-              description:
-                'Streetlight insights from NASA VIIRS enhance every route suggestion.',
-              icon: '🛰️',
-            },
-          ].map((item) => (
-            <div
-              key={item.title}
-              className="rounded-3xl border border-white/10 bg-white/5 p-6 shadow-glass"
-            >
-              <div className="text-3xl">{item.icon}</div>
-              <h3 className="mt-4 text-lg font-semibold text-white">{item.title}</h3>
-              <p className="mt-2 text-sm text-slate-300">{item.description}</p>
-            </div>
-          ))}
+      <div className="sticky top-4 z-30 mx-auto mt-6 w-full max-w-6xl px-8">
+        <div className="glass-panel rounded-2xl border border-white/10 px-5 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3 text-xs text-slate-300">
+            <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1">City: Vijayawada</span>
+            <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1">Local time: {clock}</span>
+          </div>
+          <div className="flex items-center gap-3 text-xs text-slate-300">
+            <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1">
+              Overall safety index: {selectedScore !== null ? `${selectedScore}%` : '—'}
+            </span>
+            <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1">
+              Data mode: {isLiveDataAvailable ? 'Live + historical' : 'Historical only'}
+            </span>
+          </div>
         </div>
-      </section>
+      </div>
 
-      <section className="px-10 py-16 bg-night-950">
-        <div className="max-w-6xl mx-auto grid grid-cols-[1.1fr_0.9fr] gap-10">
+      <section className="px-8 py-16 bg-night-950 border-t border-white/10">
+        <div className="max-w-6xl mx-auto grid gap-10">
           <div>
-            <p className="text-xs uppercase tracking-[0.35em] text-slate-400">Safety toolkit</p>
-            <h2 className="mt-4 text-3xl font-semibold text-white">
-              Built for confidence on every night journey.
-            </h2>
-            <p className="mt-4 text-slate-300">
-              NightLight combines real-time community data with lighting intelligence to
-              recommend safer routes, share travel tips, and flag zones that need attention.
+            <p className="text-xs uppercase tracking-[0.35em] text-slate-400">
+              Why night safety matters
             </p>
-            <div className="mt-6 grid grid-cols-2 gap-4">
-              {[
-                'Share trip progress with trusted contacts.',
-                'Auto-alerts when routes pass low-light zones.',
-                'Crowd-verified reports with severity scoring.',
-                'Safety check-ins for long rides.',
-              ].map((tip) => (
-                <div key={tip} className="rounded-2xl border border-white/10 bg-white/5 p-4">
-                  <p className="text-sm text-slate-200">{tip}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-          <div className="rounded-3xl border border-white/10 bg-gradient-to-br from-brand-500/20 via-transparent to-cyan-500/10 p-8 shadow-glass">
-            <p className="text-xs uppercase tracking-[0.3em] text-slate-400">Impact snapshot</p>
-            <div className="mt-6 space-y-4">
-              {[
-                { label: 'Community reports verified', value: '18,420' },
-                { label: 'Night routes optimized', value: '94,110' },
-                { label: 'Potential risky turns flagged', value: '3,250' },
-              ].map((stat) => (
-                <div key={stat.label} className="flex items-center justify-between">
-                  <span className="text-sm text-slate-300">{stat.label}</span>
-                  <span className="text-lg font-semibold text-white">{stat.value}</span>
-                </div>
-              ))}
-            </div>
-            <button className="mt-8 w-full rounded-xl bg-brand-500 py-3 text-sm font-semibold text-white shadow-glow hover:bg-brand-400 transition">
-              Join the safety network
-            </button>
+            <h2 className="mt-4 text-3xl font-semibold text-white">
+              Night travel is different. The risks are real, and they are preventable.
+            </h2>
+            <p className="mt-4 text-slate-300 leading-relaxed">
+              In many Indian cities, the safest route after dark is rarely the shortest one.
+              Women often move through inner lanes, bus stops, flyovers, canal roads, and
+              railway-adjacent streets where lighting drops, footfall reduces, and help is harder
+              to reach. These environments create gaps in visibility, fewer bystanders, and longer
+              response times. NightLight is built to recognize those gaps and guide women along
+              routes that feel safer, better lit, and more supported.
+            </p>
           </div>
         </div>
       </section>
 
-      <section className="px-10 py-16 bg-night-900/80 border-t border-white/10">
-        <div className="max-w-6xl mx-auto grid grid-cols-3 gap-6">
-          {[
-            {
-              title: 'Safety tips',
-              items: [
-                'Avoid shortcuts in low-light areas.',
-                'Stay within well-lit main roads.',
-                'Keep trusted contacts on speed dial.',
-              ],
-            },
-            {
-              title: 'Preparedness',
-              items: [
-                'Charge devices before night travel.',
-                'Carry a personal safety alarm.',
-                'Use in-app check-ins for long routes.',
-              ],
-            },
-            {
-              title: 'Community care',
-              items: [
-                'Report broken streetlights quickly.',
-                'Verify incidents to boost trust.',
-                'Share safe corridors with others.',
-              ],
-            },
-          ].map((section) => (
-            <div key={section.title} className="rounded-3xl border border-white/10 bg-white/5 p-6">
-              <h3 className="text-lg font-semibold text-white">{section.title}</h3>
-              <ul className="mt-4 space-y-2 text-sm text-slate-300">
-                {section.items.map((item) => (
-                  <li key={item} className="flex items-center gap-2">
-                    <span className="h-2 w-2 rounded-full bg-brand-400" />
-                    {item}
-                  </li>
-                ))}
+      <section className="px-8 py-16 bg-night-900/70 border-t border-white/10">
+        <div className="max-w-6xl mx-auto">
+          <div className="flex items-end justify-between flex-wrap gap-4">
+            <div>
+              <p className="text-xs uppercase tracking-[0.35em] text-slate-400">
+                The reality in numbers
+              </p>
+              <h2 className="mt-4 text-3xl font-semibold text-white">
+                Official reports highlight the scale. Underreporting means the reality is larger.
+              </h2>
+            </div>
+            <p className="text-xs text-slate-400 max-w-sm">
+              All figures below are reported cases (police-registered). Actual incidence is higher.
+            </p>
+          </div>
+
+          <div className="mt-8 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+            <div className="rounded-3xl border border-white/10 bg-white/5 p-6">
+              <p className="text-sm text-slate-300">Reported rape cases in India</p>
+              <p className="mt-3 text-3xl font-semibold text-white">≈ 3–4 per hour</p>
+              <p className="mt-3 text-xs text-slate-400">
+                Based on NCRB Crime in India 2021–2022 annual totals (≈31–32k/year).
+              </p>
+            </div>
+            <div className="rounded-3xl border border-white/10 bg-white/5 p-6">
+              <p className="text-sm text-slate-300">Reported crimes against women</p>
+              <p className="mt-3 text-3xl font-semibold text-white">≈ 51 per hour</p>
+              <p className="mt-3 text-xs text-slate-400">
+                NCRB 2022 total ≈445,256 incidents across India.
+              </p>
+            </div>
+            <div className="rounded-3xl border border-white/10 bg-white/5 p-6">
+              <p className="text-sm text-slate-300">Reported harassment incidents</p>
+              <p className="mt-3 text-3xl font-semibold text-white">≈ 9–10 per hour</p>
+              <p className="mt-3 text-xs text-slate-400">
+                Based on NCRB “assault with intent to outrage modesty” share (≈18.7%).
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-8 grid gap-6 md:grid-cols-2">
+            <div className="rounded-3xl border border-white/10 bg-white/5 p-6">
+              <p className="text-sm text-slate-300">Estimated underreporting</p>
+              <p className="mt-3 text-3xl font-semibold text-white">≈ 70%–90% unreported</p>
+              <p className="mt-3 text-xs text-slate-400">
+                Reporting varies by region and incident type. Multiple studies show large gaps.
+              </p>
+            </div>
+            <div className="rounded-3xl border border-white/10 bg-white/5 p-6">
+              <p className="text-sm text-slate-300">Why reporting remains low</p>
+              <ul className="mt-3 space-y-2 text-sm text-slate-300">
+                <li>Fear of retaliation or social stigma</li>
+                <li>Distrust in police response or fear of not being believed</li>
+                <li>Family or social pressure to settle privately</li>
+                <li>Complex legal processes and slow case timelines</li>
+                <li>Lack of awareness about legal recourse or support services</li>
               </ul>
             </div>
-          ))}
+          </div>
+
+          <p className="mt-8 text-xs text-slate-400">
+            Sources: NCRB Crime in India 2021–2022, NFHS-5, UN Women, and peer-reviewed studies.
+            Figures shown are reported incidents; actual prevalence is higher. See
+            <a className="text-brand-300 hover:text-brand-200" href="/data-sources">
+              {' '}data sources
+            </a>
+            .
+          </p>
+        </div>
+      </section>
+
+      <section className="px-8 py-16 bg-night-950 border-t border-white/10">
+        <div className="max-w-6xl mx-auto grid gap-8 lg:grid-cols-[1.1fr_0.9fr]">
+          <div>
+            <p className="text-xs uppercase tracking-[0.35em] text-slate-400">
+              Why dark streets increase risk
+            </p>
+            <h2 className="mt-4 text-3xl font-semibold text-white">
+              Low lighting and low footfall reduce visibility, support, and response time.
+            </h2>
+            <p className="mt-4 text-slate-300 leading-relaxed">
+              Poor lighting reduces visibility and makes it harder for bystanders to notice or
+              intervene. Low footfall means fewer witnesses and slower assistance. Shortest routes
+              often cut through underpasses, isolated service roads, or dimly lit shortcuts. At
+              night, safety-first navigation means avoiding those stretches and choosing routes
+              where streetlights, open shops, and other commuters create a safer environment.
+            </p>
+          </div>
+          <div className="rounded-3xl border border-white/10 bg-white/5 p-6">
+            <p className="text-sm text-slate-300">NightLight safer-route philosophy</p>
+            <ul className="mt-4 space-y-3 text-sm text-slate-300">
+              <li>Prioritize well-lit corridors over shortest paths.</li>
+              <li>Use crowd presence and report density to avoid isolated areas.</li>
+              <li>Surface safer alternatives even if they are slightly longer.</li>
+              <li>Reduce reliance on assumptions by using live safety signals.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section className="px-8 py-16 bg-night-900/70 border-t border-white/10">
+        <div className="max-w-6xl mx-auto grid gap-10 lg:grid-cols-2">
+          <div>
+            <p className="text-xs uppercase tracking-[0.35em] text-slate-400">How NightLight works</p>
+            <h2 className="mt-4 text-3xl font-semibold text-white">
+              Safety-first routing built on multiple signals.
+            </h2>
+            <p className="mt-4 text-slate-300">
+              NightLight blends lighting intensity, crowd presence, and report density to suggest
+              safer routes. The system weighs these signals alongside time of day to highlight
+              corridors that are better lit, more active, and more likely to feel safe.
+            </p>
+          </div>
+          <div className="grid gap-4">
+            {[
+              'Lighting intensity from satellite and street data',
+              'Crowd presence based on time-of-day activity patterns',
+              'Reported incidents and community confirmations',
+              'Safety-first routing logic that favors visibility over speed',
+            ].map((item) => (
+              <div key={item} className="rounded-2xl border border-white/10 bg-white/5 p-4">
+                <p className="text-sm text-slate-200">{item}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="px-8 py-16 bg-night-950 border-t border-white/10">
+        <div className="max-w-6xl mx-auto grid gap-8 lg:grid-cols-[1.1fr_0.9fr]">
+          <div>
+            <p className="text-xs uppercase tracking-[0.35em] text-slate-400">
+              Why traditional maps fail at night
+            </p>
+            <h2 className="mt-4 text-3xl font-semibold text-white">
+              Speed-only routing ignores safety, visibility, and social context.
+            </h2>
+            <p className="mt-4 text-slate-300">
+              Traditional navigation optimizes for time and distance. It does not measure street
+              lighting, crowd presence, or safety reports. At night, that can route women through
+              isolated lanes or dim service roads because they are technically faster. NightLight
+              adds the missing context so navigation reflects real-world safety.
+            </p>
+          </div>
+          <div className="rounded-3xl border border-white/10 bg-white/5 p-6">
+            <p className="text-sm text-slate-300">Night safety gaps in common maps</p>
+            <ul className="mt-4 space-y-3 text-sm text-slate-300">
+              <li>Optimizes for speed, not safety</li>
+              <li>No awareness of lighting conditions</li>
+              <li>Ignores local safety reports</li>
+              <li>One-size-fits-all routing</li>
+              <li>Gender-blind navigation assumptions</li>
+            </ul>
+          </div>
         </div>
       </section>
     </div>

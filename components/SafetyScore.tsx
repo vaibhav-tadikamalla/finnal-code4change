@@ -1,5 +1,6 @@
 'use client';
 
+import { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   Lightbulb,
@@ -21,6 +22,15 @@ export default function SafetyScore({ route }: SafetyScoreProps) {
   const { safetyBreakdown, overallSafetyScore } = route;
   const safetyInfo = getSafetyLabel(overallSafetyScore);
   const recommendations = getRecommendations(safetyBreakdown);
+  const [previewHour, setPreviewHour] = useState(20);
+
+  const previewScore = useMemo(() => {
+    const previewBreakdown = {
+      ...safetyBreakdown,
+      timeOfDayFactor: getTimeFactorByHour(previewHour),
+    };
+    return calculateCompositeScore(previewBreakdown);
+  }, [previewHour, safetyBreakdown]);
 
   const factors = [
     {
@@ -184,6 +194,31 @@ export default function SafetyScore({ route }: SafetyScoreProps) {
         </div>
       </div>
 
+      <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+        <div className="flex items-center justify-between">
+          <p className="text-sm font-medium text-slate-300">Time-of-night preview</p>
+          <span className="text-xs text-slate-400">Score only • no rerouting</span>
+        </div>
+        <div className="mt-3">
+          <input
+            type="range"
+            min={18}
+            max={24}
+            value={previewHour}
+            onChange={(event) => setPreviewHour(Number(event.target.value))}
+            className="w-full accent-brand-500"
+          />
+          <div className="mt-2 flex items-center justify-between text-xs text-slate-400">
+            <span>6 PM</span>
+            <span>{previewHour === 24 ? '12 AM' : `${previewHour} PM`}</span>
+            <span>12 AM</span>
+          </div>
+        </div>
+        <div className="mt-3 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs text-slate-300">
+          Previewed safety score: <span className="text-white font-semibold">{previewScore}%</span>
+        </div>
+      </div>
+
       <div className="pt-4 border-t border-white/10">
         <p className="text-xs text-slate-500 text-center">
           Data sources: NASA VIIRS Nighttime Lights • OpenStreetMap • Community Reports •
@@ -198,4 +233,29 @@ function getScoreColor(score: number): string {
   if (score >= 80) return '#22c55e';
   if (score >= 60) return '#f59e0b';
   return '#ef4444';
+}
+
+function calculateCompositeScore(breakdown: Route['safetyBreakdown']) {
+  const weights = {
+    lighting: 0.35,
+    crowdReports: 0.25,
+    timeOfDay: 0.15,
+    historical: 0.15,
+    footTraffic: 0.1,
+  };
+
+  const rawScore =
+    breakdown.lightingScore * weights.lighting +
+    breakdown.crowdReports * weights.crowdReports +
+    breakdown.timeOfDayFactor * weights.timeOfDay +
+    breakdown.historicalIncidents * weights.historical +
+    breakdown.footTraffic * weights.footTraffic;
+
+  return Math.round(Math.min(100, Math.max(0, rawScore)));
+}
+
+function getTimeFactorByHour(hour: number) {
+  if (hour >= 18 && hour < 20) return 75;
+  if (hour >= 20 && hour < 22) return 60;
+  return 40;
 }

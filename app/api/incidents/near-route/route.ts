@@ -3,6 +3,10 @@ import { supabase } from '@/lib/supabase';
 
 export async function POST(request: NextRequest) {
   try {
+    if (!supabase) {
+      return NextResponse.json({ incidents: [] });
+    }
+
     const body = await request.json();
     const { coordinates } = body;
 

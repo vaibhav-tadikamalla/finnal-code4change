@@ -1,6 +1,7 @@
 'use client';
 
 import { motion } from 'framer-motion';
+import { useState } from 'react';
 import { Clock, Ruler, Shield, Lightbulb, AlertTriangle } from 'lucide-react';
 import { Route } from '@/types';
 
@@ -15,6 +16,8 @@ export default function RouteComparison({
   selectedRoute,
   onSelectRoute,
 }: RouteComparisonProps) {
+  const [expandedRouteId, setExpandedRouteId] = useState<string | null>(null);
+
   return (
     <div className="p-4 space-y-4">
       <div className="mb-2">
@@ -42,6 +45,7 @@ export default function RouteComparison({
         {routes.map((route, index) => {
           const isSelected = selectedRoute?.id === route.id;
           const safetyColor = getSafetyColor(route.overallSafetyScore);
+          const breakdown = buildBreakdown(route.safetyBreakdown);
 
           return (
             <motion.button
@@ -125,6 +129,34 @@ export default function RouteComparison({
                   <span>Currently viewing on map</span>
                 </div>
               )}
+
+              <div className="mt-4">
+                <button
+                  type="button"
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    setExpandedRouteId((prev) => (prev === route.id ? null : route.id));
+                  }}
+                  className="text-xs text-slate-400 hover:text-white"
+                >
+                  {expandedRouteId === route.id ? 'Hide risk breakdown' : 'View risk breakdown'}
+                </button>
+              </div>
+
+              {expandedRouteId === route.id && (
+                <div className="mt-4 rounded-xl border border-white/10 bg-white/5 p-3 space-y-2">
+                  <p className="text-xs text-slate-400">Safety score composition (reported data)</p>
+                  {breakdown.map((item) => (
+                    <div key={item.label} className="flex items-center justify-between text-xs">
+                      <span className="text-slate-300">{item.label}</span>
+                      <span className="text-slate-200">{item.percent}%</span>
+                    </div>
+                  ))}
+                  <p className="text-[11px] text-slate-500">
+                    Contributions are proportional to signal weights and available data.
+                  </p>
+                </div>
+              )}
             </motion.button>
           );
         })}
@@ -161,6 +193,31 @@ function getSafetyColor(score: number): string {
   if (score >= 80) return '#22c55e';
   if (score >= 60) return '#f59e0b';
   return '#ef4444';
+}
+
+function buildBreakdown(breakdown: Route['safetyBreakdown']) {
+  const weights = {
+    lighting: 0.35,
+    crowd: 0.25,
+    time: 0.15,
+    historical: 0.15,
+    foot: 0.1,
+  };
+
+  const weighted = [
+    { label: 'Lighting', value: breakdown.lightingScore, weight: weights.lighting },
+    { label: 'Crowd presence', value: breakdown.crowdReports, weight: weights.crowd },
+    { label: 'Time of night', value: breakdown.timeOfDayFactor, weight: weights.time },
+    { label: 'Historical incidents', value: breakdown.historicalIncidents, weight: weights.historical },
+    { label: 'Foot traffic', value: breakdown.footTraffic, weight: weights.foot },
+  ];
+
+  const total = weighted.reduce((sum, item) => sum + item.value * item.weight, 0) || 1;
+
+  return weighted.map((item) => ({
+    label: item.label,
+    percent: Math.round((item.value * item.weight * 100) / total),
+  }));
 }
 
 function formatDuration(seconds: number): string {

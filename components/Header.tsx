@@ -1,8 +1,10 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { Moon, AlertTriangle, Info, Menu, X } from 'lucide-react';
+import { useApp } from '@/components/AppContext';
 
 interface HeaderProps {
   onReportIncident: () => void;
@@ -11,6 +13,7 @@ interface HeaderProps {
 export default function Header({ onReportIncident }: HeaderProps) {
   const [showInfo, setShowInfo] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { isLoggedIn, toggleSafetyHub } = useApp();
 
   return (
     <>
@@ -29,6 +32,19 @@ export default function Header({ onReportIncident }: HeaderProps) {
         </div>
 
         <div className="hidden md:flex items-center gap-4">
+          <nav className="flex items-center gap-3 text-xs text-slate-300">
+            <Link className="hover:text-white" href="/safety-insights">
+              Safety Insights
+            </Link>
+            <span className="text-slate-600">•</span>
+            <Link className="hover:text-white" href="/data-sources">
+              Data Sources
+            </Link>
+            <span className="text-slate-600">•</span>
+            <Link className="hover:text-white" href="/mission">
+              Mission
+            </Link>
+          </nav>
           <div className="flex items-center gap-2 px-3 py-1.5 glass-pill rounded-full">
             <span className="text-xs text-slate-300">Powered by</span>
             <span className="text-xs font-medium text-brand-300">NASA VIIRS</span>
@@ -53,6 +69,23 @@ export default function Header({ onReportIncident }: HeaderProps) {
             <AlertTriangle className="w-4 h-4" />
             <span className="text-sm font-medium">Report Unsafe Area</span>
           </motion.button>
+
+          <button
+            onClick={toggleSafetyHub}
+            className="px-3 py-2 rounded-xl border border-brand-500/40 bg-brand-500/15 text-xs text-brand-100 hover:bg-brand-500/25 transition"
+          >
+            Safety Hub
+          </button>
+
+          {isLoggedIn && (
+            <div className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5">
+              <span className="h-2 w-2 rounded-full bg-safe-500 animate-pulse" />
+              <div className="h-7 w-7 rounded-full bg-brand-500/30 flex items-center justify-center text-xs text-white">
+                P
+              </div>
+              <span className="text-xs text-slate-200">Priya</span>
+            </div>
+          )}
 
           <button
             onClick={() => setShowInfo(true)}
@@ -97,6 +130,16 @@ export default function Header({ onReportIncident }: HeaderProps) {
           >
             <Info className="w-4 h-4" />
             <span>About NightLight</span>
+          </button>
+          <button
+            onClick={() => {
+              toggleSafetyHub();
+              setMobileMenuOpen(false);
+            }}
+            className="w-full flex items-center gap-2 px-4 py-3 bg-brand-500/15 text-brand-100 
+                       rounded-xl border border-brand-500/40"
+          >
+            <span>Open Safety Hub</span>
           </button>
         </motion.div>
       )}
