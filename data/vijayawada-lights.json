@@ -1,0 +1,93 @@
+{
+  "city": "Vijayawada",
+  "state": "Andhra Pradesh",
+  "country": "India",
+  "center": {
+    "lat": 16.5062,
+    "lng": 80.6480
+  },
+  "source": "NASA VIIRS DNB Nighttime Lights",
+  "processed_date": "2024-05-01",
+  "resolution": "500m grid",
+  "grid": [
+    {"lat": 16.4800, "lng": 80.6000, "intensity": 45},
+    {"lat": 16.4800, "lng": 80.6100, "intensity": 52},
+    {"lat": 16.4800, "lng": 80.6200, "intensity": 48},
+    {"lat": 16.4800, "lng": 80.6300, "intensity": 55},
+    {"lat": 16.4800, "lng": 80.6400, "intensity": 62},
+    {"lat": 16.4800, "lng": 80.6500, "intensity": 68},
+    {"lat": 16.4800, "lng": 80.6600, "intensity": 71},
+    {"lat": 16.4800, "lng": 80.6700, "intensity": 65},
+    {"lat": 16.4800, "lng": 80.6800, "intensity": 58},
+    {"lat": 16.4800, "lng": 80.6900, "intensity": 42},
+
+    {"lat": 16.4900, "lng": 80.6000, "intensity": 48},
+    {"lat": 16.4900, "lng": 80.6100, "intensity": 55},
+    {"lat": 16.4900, "lng": 80.6200, "intensity": 63},
+    {"lat": 16.4900, "lng": 80.6300, "intensity": 72},
+    {"lat": 16.4900, "lng": 80.6400, "intensity": 78},
+    {"lat": 16.4900, "lng": 80.6500, "intensity": 85},
+    {"lat": 16.4900, "lng": 80.6600, "intensity": 82},
+    {"lat": 16.4900, "lng": 80.6700, "intensity": 75},
+    {"lat": 16.4900, "lng": 80.6800, "intensity": 68},
+    {"lat": 16.4900, "lng": 80.6900, "intensity": 52},
+
+    {"lat": 16.5000, "lng": 80.6000, "intensity": 52},
+    {"lat": 16.5000, "lng": 80.6100, "intensity": 61},
+    {"lat": 16.5000, "lng": 80.6200, "intensity": 73},
+    {"lat": 16.5000, "lng": 80.6300, "intensity": 82},
+    {"lat": 16.5000, "lng": 80.6400, "intensity": 88},
+    {"lat": 16.5000, "lng": 80.6500, "intensity": 92},
+    {"lat": 16.5000, "lng": 80.6600, "intensity": 89},
+    {"lat": 16.5000, "lng": 80.6700, "intensity": 81},
+    {"lat": 16.5000, "lng": 80.6800, "intensity": 72},
+    {"lat": 16.5000, "lng": 80.6900, "intensity": 58},
+
+    {"lat": 16.5100, "lng": 80.6000, "intensity": 55},
+    {"lat": 16.5100, "lng": 80.6100, "intensity": 65},
+    {"lat": 16.5100, "lng": 80.6200, "intensity": 78},
+    {"lat": 16.5100, "lng": 80.6300, "intensity": 86},
+    {"lat": 16.5100, "lng": 80.6400, "intensity": 93},
+    {"lat": 16.5100, "lng": 80.6500, "intensity": 95},
+    {"lat": 16.5100, "lng": 80.6600, "intensity": 91},
+    {"lat": 16.5100, "lng": 80.6700, "intensity": 84},
+    {"lat": 16.5100, "lng": 80.6800, "intensity": 75},
+    {"lat": 16.5100, "lng": 80.6900, "intensity": 62},
+
+    {"lat": 16.5200, "lng": 80.6000, "intensity": 48},
+    {"lat": 16.5200, "lng": 80.6100, "intensity": 58},
+    {"lat": 16.5200, "lng": 80.6200, "intensity": 71},
+    {"lat": 16.5200, "lng": 80.6300, "intensity": 82},
+    {"lat": 16.5200, "lng": 80.6400, "intensity": 88},
+    {"lat": 16.5200, "lng": 80.6500, "intensity": 90},
+    {"lat": 16.5200, "lng": 80.6600, "intensity": 86},
+    {"lat": 16.5200, "lng": 80.6700, "intensity": 78},
+    {"lat": 16.5200, "lng": 80.6800, "intensity": 68},
+    {"lat": 16.5200, "lng": 80.6900, "intensity": 55},
+
+    {"lat": 16.5300, "lng": 80.6000, "intensity": 42},
+    {"lat": 16.5300, "lng": 80.6100, "intensity": 52},
+    {"lat": 16.5300, "lng": 80.6200, "intensity": 65},
+    {"lat": 16.5300, "lng": 80.6300, "intensity": 75},
+    {"lat": 16.5300, "lng": 80.6400, "intensity": 82},
+    {"lat": 16.5300, "lng": 80.6500, "intensity": 85},
+    {"lat": 16.5300, "lng": 80.6600, "intensity": 80},
+    {"lat": 16.5300, "lng": 80.6700, "intensity": 72},
+    {"lat": 16.5300, "lng": 80.6800, "intensity": 62},
+    {"lat": 16.5300, "lng": 80.6900, "intensity": 48}
+  ],
+  "landmarks": {
+    "high_intensity": [
+      {"name": "Benz Circle", "lat": 16.5193, "lng": 80.6305, "intensity": 95},
+      {"name": "MG Road", "lat": 16.5085, "lng": 80.6420, "intensity": 92},
+      {"name": "Vijayawada Junction", "lat": 16.5175, "lng": 80.6198, "intensity": 94},
+      {"name": "PVP Square Mall", "lat": 16.4945, "lng": 80.6520, "intensity": 90},
+      {"name": "Besant Road", "lat": 16.5122, "lng": 80.6285, "intensity": 88}
+    ],
+    "low_intensity": [
+      {"name": "Undavalli Caves Area", "lat": 16.4962, "lng": 80.5785, "intensity": 25},
+      {"name": "Kanaka Durga Temple Approach", "lat": 16.5178, "lng": 80.6085, "intensity": 35},
+      {"name": "Krishna River Banks", "lat": 16.5088, "lng": 80.5942, "intensity": 28}
+    ]
+  }
+}
