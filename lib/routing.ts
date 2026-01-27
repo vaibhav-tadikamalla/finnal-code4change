@@ -1,6 +1,7 @@
 import { Coordinates, Route } from '@/types';
 import { calculateSafetyScore } from './safety-calculator';
-import { lineString, length as turfLength } from '@turf/turf';
+import { lineString } from '@turf/helpers';
+import turfLength from '@turf/length';
 
 interface ORSParsedRoute {
   id: string;
