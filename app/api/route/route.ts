@@ -145,7 +145,13 @@ export async function POST(request: NextRequest) {
     }> = [];
 
     if (Array.isArray(data?.features)) {
-      const rawRoutes = data.features
+      type RawRoute = {
+        id: string;
+        geometry: { type: string; coordinates: [number, number][] };
+        summary: { distance: number; duration: number };
+      };
+
+      const rawRoutes: RawRoute[] = data.features
         .filter((feature: any) => feature?.geometry?.coordinates)
         .map((feature: any, index: number) => {
           const distance =
@@ -164,9 +170,12 @@ export async function POST(request: NextRequest) {
         });
 
       if (rawRoutes.length > 0) {
-        const fastestIndex = rawRoutes.reduce((bestIdx, route, idx, arr) => {
-          return route.summary.duration < arr[bestIdx].summary.duration ? idx : bestIdx;
-        }, 0);
+        const fastestIndex = rawRoutes.reduce(
+          (bestIdx: number, route: RawRoute, idx: number, arr: RawRoute[]) => {
+            return route.summary.duration < arr[bestIdx].summary.duration ? idx : bestIdx;
+          },
+          0
+        );
 
         const remaining = rawRoutes.filter((_, idx) => idx !== fastestIndex);
         const safestCandidate = remaining[0] ?? rawRoutes[fastestIndex];

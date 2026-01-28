@@ -35,6 +35,10 @@ export async function POST(request: NextRequest) {
     minLng -= buffer;
     maxLng += buffer;
 
+    if (!supabase) {
+      return NextResponse.json({ incidents: [] });
+    }
+
     const { data, error } = await supabase
       .from('incidents')
       .select('*')
